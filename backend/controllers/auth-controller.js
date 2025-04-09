@@ -43,11 +43,45 @@ export const signup = async (req, res) => {
         res.status(400).json({ success: false, message: error.message });
     }
 }
-export const login = (req, res) => {
-    res.send("Login route");
-}
+export const login = async (req, res) => {
+    const { email, password } = req.body;
+    try {
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res
+                .status(400)
+                .json({ success: false, message: "Invalid credentials" });
+        }
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+        if (!isPasswordValid) {
+            return res
+                .status(400)
+                .json({ success: false, message: "Invalid credentials" });
+        }
+        const isVerified = user.isVerified;
+        if (!isVerified) {
+            return res
+                .status(400)
+                .json({ success: false, message: "Email not verified" });
+        }
+
+        generateJWTToken(res, user._id);
+
+        res.status(200).json({
+            success: true,
+            message: "Login successful",
+        });
+    } catch (error) {
+        console.log("error logging in", error);
+        res.status(400).json({ success: false, message: error.message });
+    }
+};
 export const logout = (req, res) => {
-    res.send("Logput route");
+    res.clearCookie("token");
+    res.status(200).json({
+        success: true,
+        message: "Logged out successful",
+    });
 }
 export const verifyEmail = async (req, res) => {
     const { code } = req.body;
