@@ -2,6 +2,7 @@ import { User } from "../model/user.js";
 import bcrypt from "bcryptjs";
 import { generateVerificationToken } from "../utils/generateVerificationToken.js";
 import { generateJWTToken } from "../utils/generateJWTToken.js";
+import { sendVerificationEmail } from "../resend/email.js";
 
 export const signup = async (req, res) => {
     const { name, email, password } = req.body;
@@ -27,6 +28,8 @@ export const signup = async (req, res) => {
         await user.save(); // to save the user in the database
 
         generateJWTToken(res, user._id); // mongodb create an id for each user
+
+        await sendVerificationEmail(user.email, verificationToken);
 
         res.status(201).json({
             success: true,
