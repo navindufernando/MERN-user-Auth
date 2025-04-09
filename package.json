@@ -1,0 +1,33 @@
+{
+  "name": "mern-user-auth",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "backend/index.js",
+  "scripts": {
+    "dev": "nodemon backend/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/navindufernando/MERN-user-Auth.git"
+  },
+  "keywords": [],
+  "author": "Navindu Fernando",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/navindufernando/MERN-user-Auth/issues"
+  },
+  "homepage": "https://github.com/navindufernando/MERN-user-Auth#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.13.2",
+    "resend": "^4.2.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
