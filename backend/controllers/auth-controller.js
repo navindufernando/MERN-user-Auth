@@ -1,5 +1,7 @@
 import { User } from "../model/user.js";
 import bcrypt from "bcryptjs";
+import { generateVerificationToken } from "../utils/generateVerificationToken.js";
+import { generateJWTToken } from "../utils/generateJWTToken.js";
 
 export const signup = async (req, res) => {
     const { name, email, password } = req.body;
@@ -14,8 +16,28 @@ export const signup = async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
         const verificationToken = generateVerificationToken();
-    } catch (error) {
+        const user = new User({
+            name,
+            email,
+            password: hashedPassword, // for better security
+            verificationToken: verificationToken,
+            verificationTokenExpiresAt: Date.now() + 24 * 60 * 60 * 1000 // 24 hours
+        })
 
+        await user.save(); // to save the user in the database
+
+        generateJWTToken(res, user._id); // mongodb create an id for each user
+
+        res.status(201).json({
+            success: true,
+            message: "User created successfully",
+            user: {
+                ...user._doc,
+                password: undefined,
+            }
+        });
+    } catch (error) {
+        res.status(400).json({ success: false, message: error.message });
     }
 }
 export const login = (req, res) => {
