@@ -16,7 +16,7 @@ export const sendVerificationEmail = async (email, verificationToken) => {
         console.log("error sending verification email", error);
         throw new Error("Error sending verification email");
     }
-}
+};
 
 export const sendWelcomeEmail = async (email, name) => {
     try {
@@ -29,4 +29,16 @@ export const sendWelcomeEmail = async (email, name) => {
     } catch (error) {
 
     }
-}
+};
+export const sendPasswordResetEmail = async (email, resetURL) => {
+    try {
+        const { data, error } = await resend.emails.send({
+            from: "Acme <onboarding@resend.dev>",
+            to: [email],
+            subject: "Reset Your Password",
+            html: `Click <a href="${resetURL}">here</a> to reset your password`,
+        });
+    } catch (error) {
+        console.log("error sending password reset email", error);
+    }
+};
