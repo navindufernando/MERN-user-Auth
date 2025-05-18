@@ -42,3 +42,15 @@ export const sendPasswordResetEmail = async (email, resetURL) => {
         console.log("error sending password reset email", error);
     }
 };
+export const sendResetSuccessEmail = async (email) => {
+    try {
+        const { data, error } = await resend.emails.send({
+            from: "Acme <onboarding@resend.dev>",
+            to: [email],
+            subject: "Password reset was successful",
+            html: `Your password has been reset successfully.`,
+        });
+    } catch (error) {
+        console.log("error sending password reset successful email", error);
+    }
+};
