@@ -1,11 +1,17 @@
-
+import { Routes, Route } from 'react-router-dom'
 
 function App() {
 
   return (
-    <h1 class="text-3xl font-bold underline">
-      Hello world!
-    </h1>
+    <div>
+
+      <Routes>
+        <Route path="/" element={"Home"} />
+        <Route path="/signup" element={<SignUpPage />} />
+        <Route path="/login" element={<LoginPage />} />
+
+      </Routes>
+    </div>
   )
 }
 
