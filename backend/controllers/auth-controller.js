@@ -4,6 +4,7 @@ import { generateVerificationToken } from "../utils/generateVerificationToken.js
 import { generateJWTToken } from "../utils/generateJWTToken.js";
 import {
     sendPasswordResetEmail,
+    sendResetSuccessEmail,
     sendVerificationEmail,
     sendWelcomeEmail,
 } from "../resend/email.js";
@@ -160,7 +161,9 @@ export const resetPassword = async (req, res) => {
         await user.save();
 
         await sendResetSuccessEmail(user.email);
+        res.status(200).json({ success: true, message: "Password reset successfully" });
     } catch (error) {
-
+        console.log("error resetting password", error);
+        res.status(400).json({ success: false, message: error.message });
     }
 };
