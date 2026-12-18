@@ -1,17 +1,17 @@
-import jwt from 'jsonwebtoken';
+import { jwtVerify } from "jose";
 
-export const verifyToken = (req, res, next) => {
+export const verifyToken = async (req, res, next) => {
     const token = req.cookies.token; // Get the token from the cookies
     if (!token) {
         return res.status(401).json({ success: false, message: "Unauthorized" });
     }
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        if (!decoded) {
+        const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+        const { payload } = await jwtVerify(token, secret);
+        if (!payload) {
             return res.status(401).json({ success: false, message: "Unauthorized" });
         }
-        console.log("decoded", decoded);
-        req.userId = decoded.userId; // Set the userId in the request object
+        req.userId = payload.userId;
         next(); // Call the next middleware
     } catch (error) {
         console.log("error verifying token", error);

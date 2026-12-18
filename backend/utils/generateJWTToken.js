@@ -1,9 +1,12 @@
-import jwt from 'jsonwebtoken';
+import { SignJWT } from "jose";
 
-export const generateJWTToken = (res, userId) => {
-    const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
-        expiresIn: '7d',
-    });
+export const generateJWTToken = async (res, userId) => {
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+    const token = await new SignJWT({ userId: String(userId) })
+        .setProtectedHeader({ alg: "HS256" })
+        .setIssuedAt()
+        .setExpirationTime("7d")
+        .sign(secret);
 
     res.cookie('token', token, {
         httpOnly: true, // cookies can not be acces by client side scripts

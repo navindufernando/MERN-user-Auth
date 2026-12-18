@@ -14,7 +14,7 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-    isvaerified: {
+    isVerified: {
         type: Boolean,
         default: false,
     },
@@ -22,6 +22,6 @@ const userSchema = new mongoose.Schema({
     resetPasswordExpiresAt: Date,
     verificationToken: String,
     verificationTokenExpiresAt: Date,
-})
+}, { timestamps: true });
 
 export const User = mongoose.model("User", userSchema); 

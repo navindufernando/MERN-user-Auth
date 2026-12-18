@@ -14,9 +14,13 @@ export const signup = async (req, res) => {
     const { name, email, password } = req.body;
     try {
         if (!name || !email || !password) {
-            return res.status(400).json({ message: "All fiels are required" })
+            return res.status(400).json({ success: false, message: "All fields are required" })
         }
-        const userAlreadyExists = await User.findOne({ email });
+        if (String(password).length < 8) {
+            return res.status(400).json({ success: false, message: "Password must be at least 8 characters" });
+        }
+        const normalizedEmail = String(email).trim().toLowerCase();
+        const userAlreadyExists = await User.findOne({ email: normalizedEmail });
         if (userAlreadyExists) {
             return res.status(400).json({ message: "User already exists" })
         }
@@ -24,8 +28,8 @@ export const signup = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
         const verificationToken = generateVerificationToken();
         const user = new User({
-            name,
-            email,
+            name: String(name).trim(),
+            email: normalizedEmail,
             password: hashedPassword, // for better security
             verificationToken: verificationToken,
             verificationTokenExpiresAt: Date.now() + 24 * 60 * 60 * 1000 // 24 hours
@@ -33,7 +37,7 @@ export const signup = async (req, res) => {
 
         await user.save(); // to save the user in the database
 
-        generateJWTToken(res, user._id); // mongodb create an id for each user
+        await generateJWTToken(res, user._id); // mongodb create an id for each user
 
         await sendVerificationEmail(user.email, verificationToken);
 
@@ -52,7 +56,10 @@ export const signup = async (req, res) => {
 export const login = async (req, res) => {
     const { email, password } = req.body;
     try {
-        const user = await User.findOne({ email });
+        if (!email || !password) {
+            return res.status(400).json({ success: false, message: "Email and password are required" });
+        }
+        const user = await User.findOne({ email: String(email).trim().toLowerCase() });
         if (!user) {
             return res
                 .status(400)
@@ -71,7 +78,7 @@ export const login = async (req, res) => {
                 .json({ success: false, message: "Email not verified" });
         }
 
-        generateJWTToken(res, user._id);
+        await generateJWTToken(res, user._id);
 
         res.status(200).json({
             success: true,
@@ -92,6 +99,9 @@ export const logout = (req, res) => {
 export const verifyEmail = async (req, res) => {
     const { code } = req.body;
     try {
+        if (!code) {
+            return res.status(400).json({ success: false, message: "Verification code is required" });
+        }
         const user = await User.findOne({
             verificationToken: code,
             verificationTokenExpiresAt: { $gt: Date.now() }
@@ -115,11 +125,15 @@ export const verifyEmail = async (req, res) => {
 export const forgotPassword = async (req, res) => {
     const { email } = req.body;
     try {
-        const user = await User.findOne({ email });
+        if (!email) {
+            return res.status(400).json({ success: false, message: "Email is required" });
+        }
+        const user = await User.findOne({ email: String(email).trim().toLowerCase() });
         if (!user) {
-            return res
-                .status(400)
-                .json({ success: false, message: "User not found" });
+            return res.status(200).json({
+                success: true,
+                message: "If an account exists for that email, a password reset link has been sent.",
+            });
         }
         const resetPasswordToken = crypto.randomBytes(32).toString("hex");
         const resetPasswordExpiresAt = Date.now() + 1 * 60 * 60 * 1000; // 1 hour
@@ -147,6 +161,12 @@ export const resetPassword = async (req, res) => {
     try {
         const { token } = req.params;
         const { password } = req.body;
+        if (!password || String(password).length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 8 characters",
+            });
+        }
         const user = await User.findOne({
             resetPasswordToken: token,
             resetPasswordExpiresAt: { $gt: Date.now() }
